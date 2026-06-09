@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用户体验设计部组织架构图</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #F0F2F5;
+    color: #1A1A1A;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  .org-chart {
+    width: 1600px;
+    max-width: 100%;
+  }
+  /* 腾讯蓝主色调 */
+  :root {
+    --tx-blue: #0052D9;
+    --tx-blue-dark: #003999;
+    --tx-blue-light: #E6F0FF;
+    --tx-blue-bg: #F0F6FF;
+    --tx-blue-border: #A0C4FF;
+    --tx-text-primary: #1A1A1A;
+    --tx-text-secondary: #5E6E82;
+    --tx-white: #FFFFFF;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 12px rgba(0,82,217,0.12);
+    --shadow-lg: 0 8px 24px rgba(0,82,217,0.15);
+  }
+
+  /* 标题区 */
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .header h1 {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--tx-blue);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .header .subtitle {
+    font-size: 14px;
+    color: var(--tx-text-secondary);
+  }
+
+  /* 节点基础样式 */
+  .node {
+    background: var(--tx-white);
+    border: 1.5px solid var(--tx-blue);
+    border-radius: 10px;
+    padding: 12px 16px;
+    text-align: center;
+    position: relative;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.25s ease;
+    cursor: default;
+  }
+  .node:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+  .node .name { font-size: 13px; font-weight: 600; color: var(--tx-blue); margin-bottom: 3px; }
+  .node .title { font-size: 11px; color: var(--tx-text-secondary); line-height: 1.4; }
+  .node .count {
+    position: absolute; top: -8px; right: -8px;
+    background: var(--tx-blue); color: white;
+    font-size: 10px; font-weight: 600;
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* 第一级 - 部门 */
+  .level-1 {
+    display: flex; justify-content: center;
+    margin-bottom: 48px;
+  }
+  .level-1 > .node {
+    background: linear-gradient(135deg, var(--tx-blue), var(--tx-blue-dark));
+    color: white;
+    border: none;
+    padding: 18px 40px;
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    min-width: 280px;
+  }
+  .level-1 > .node .name { color: white; font-size: 18px; letter-spacing: 1px; }
+  .level-1 > .node .title { color: rgba(255,255,255,0.85); font-size: 12px; margin-top: 4px;}
+  .level-1 > .node .count { background: white; color: var(--tx-blue); width: 28px; height: 28px; font-size: 12px; top: -10px; right: -10px;}
+
+  /* 连接线 */
+  .connector-v {
+    width: 2px;
+    background: var(--tx-blue-border);
+    margin: 0 auto;
+  }
+  .connector-h {
+    height: 2px;
+    background: var(--tx-blue-border);
+    position: relative;
+  }
+
+  /* 第二级 - 中心 */
+  .level-2 {
+    display: flex; justify-content: center; gap: 20px;
+    flex-wrap: wrap; margin-bottom: 0;
+    position: relative;
+  }
+  .level-2-wrapper {
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .level-2 > .level-2-wrapper > .node {
+    background: linear-gradient(135deg, #EBF2FF, var(--tx-blue-light));
+    border-color: var(--tx-blue);
+    min-width: 200px;
+    padding: 14px 20px;
+  }
+  .level-2 .connector-v { height: 36px; }
+  .level-2-h-bar {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 2px;
+    background: var(--tx-blue-border);
+  }
+
+  /* 第三级 - 组 */
+  .level-3 {
+    display: flex; gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 32px;
+    position: relative;
+  }
+  .level-3-wrapper {
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .level-3-wrapper .node {
+    background: var(--tx-white);
+    border-color: var(--tx-blue-border);
+    min-width: 150px;
+    padding: 10px 14px;
+    border-radius: 8px;
+  }
+  .level-3-wrapper .node .count {
+    background: var(--tx-blue-light); color: var(--tx-blue-dark);
+    border: 1px solid var(--tx-blue-border);
+    font-size: 9px; width: 20px; height: 20px;
+  }
+  .level-3 .connector-v { height: 24px; }
+
+  /* 第四级 - 成员 */
+  .level-4 {
+    display: flex; gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+  .member-tag {
+    background: var(--tx-blue-bg);
+    border: 1px dashed var(--tx-blue-border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 10px;
+    color: var(--tx-text-secondary);
+    white-space: nowrap;
+  }
+
+  /* 树形连接线系统 */
+  .tree-container { position: relative; }
+  .branch-line {
+    stroke: var(--tx-blue-border);
+    stroke-width: 1.5;
+    fill: none;
+  }
+
+  /* SVG 连线层 */
+  .svg-lines {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* 中心区块容器 */
+  .center-block {
+    display: flex; flex-direction: column; align-items: center;
+    position: relative; z-index: 1;
+  }
+
+  /* 组容器 */
+  .groups-row {
+    display: flex; justify-content: center; gap: 16px;
+    flex-wrap: wrap; margin-top: 28px;
+    position: relative; z-index: 1;
+  }
+  .group-item {
+    display: flex; flex-direction: column; align-items: center;
+    position: relative; z-index: 1;
+  }
+
+  /* 响应式 */
+  @media (max-width: 1400px) {
+    body { padding: 20px 10px; }
+    .org-chart { width: 1200px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="org-chart">
+  <div class="header">
+    <h1>用户体验设计部 · 组织架构</h1>
+    <div class="subtitle">CDG 广告营销设计中心 | 共 77 人</div>
+  </div>
+
+  <!-- Level 1: 部门 -->
+  <div class="level-1">
+    <div class="node">
+      <span class="count">77</span>
+      <div class="name">用户体验设计部</div>
+      <div class="title">戴永裕（andrawdai）· 助理总经理</div>
+      <div class="title" style="margin-top:4px;font-size:10px;color:rgba(255,255,255,0.65)">产品体验·交互·视觉·UI开发·多媒体·用研·营销·内容创作</div>
+    </div>
+  </div>
+
+  <!-- 垂直连接线 L1→L2 -->
+  <div class="connector-v" style="height:42px;"></div>
+
+  <!-- Level 2: 各中心 -->
+  <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;position:relative;">
+    <!-- 水平连接条 -->
+    <svg class="svg-lines" viewBox="0 0 1560 50" preserveAspectRatio="xMidYMid meet"
+         style="width:100%;height:50px;margin-bottom:-2px;">
+      <path class="branch-line" d="M780 0 L780 20"/>
+      <path class="branch-line" d="M130 20 L1430 20"/>
+      <!-- 垂直分支 -->
+      <path class="branch-line" d="M130 20 L130 45"/>
+      <path class="branch-line" d="M385 20 L385 45"/>
+      <path class="branch-line" d="M595 20 L595 45"/>
+      <path class="branch-line" d="M800 20 L800 45"/>
+      <path class="branch-line" d="M1010 20 L1010 45"/>
+      <path class="branch-line" d="M1220 20 L1220 45"/>
+      <path class="branch-line" d="M1430 20 L1430 45"/>
+    </svg>
+
+    <!-- 1. 产品平台设计中心 (21人) -->
+    <div class="center-block">
+      <div class="node">
+        <span class="count">21</span>
+        <div class="name">产品平台设计中心</div>
+        <div class="title">张振伟 · 副总监/产品体验设计</div>
+      </div>
+      <div class="connector-v" style="height:20px;"></div>
+      <div class="groups-row">
+        <div class="group-item">
+          <div class="node"><span class="count">4</span><div class="name">平台设计组</div><div class="title">李昕(purplexinli) · 组长</div></div>
+          <div class="level-4"><span class="member-tag">交互×2 视觉×2</span></div>
+        </div>
+        <div class="group-item">
+          <div class="node"><span class="count">6</span><div class="name">桌面设计组</div><div class="title">张振伟 · 副总监</div></div>
+          <div class="level-4"><span class="member-tag">体验×1 交互×3 视觉×2</span></div>
+        </div>
+        <div class="group-item">
+          <div class="node"><span class="count">6</span><div class="name">增长设计组</div><div class="title">张振伟 · 副总监</div></div>
+          <div class="level-4"><span class="member-tag">体验×4 多媒体×1 视觉×1</span></div>
+        </div>
+        <div class="group-item">
+          <div class="node"><span class="count">7</span><div class="name">游戏设计组</div><div class="title">张振伟 · 副总监</div></div>
+          <div class="level-4"><span class="member-tag">体验×2 交互×1 视觉×4</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 搜索与内容设计中心 (19人) -->
+    <div class="center-block">
+      <div class="node">
+        <span class="count">19</span>
+        <div class="name">搜索与内容设计中心</div>
+        <div class="title">沈艳慧(serenashen) · 总监/交互设计</div>
+      </div>
+      <div class="connector-v" style="height:20px;"></div>
+      <div class="groups-row">
+        <div class="group-item">
+          <div class="node"><span class="count">12</span><div class="name">海绵组</div><div class="title">沈艳慧 · 总监/交互设计</div></div>
+          <div class="level-4"><span class="member-tag">体验×4 交互×2 视觉×6</span></div>
+        </div>
+        <div class="group-item">
+          <div class="node"><span class="count">8</span><div class="name">千寻组</div><div class="title">沈艳慧 · 副总监/交互设计</div></div>
+          <div class="level-4"><span class="member-tag">体验×3 交互×3 视觉×2</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 工具与商业化设计中心 (6人) -->
+    <div class="center-block">
+      <div class="node">
+        <span class="count">6</span>
+        <div class="name">工具与商业化设计中心</div>
+        <div class="title">卢锟(karllu) · 总监/视觉设计</div>
+      </div>
+      <div class="connector-v" style="height:20px;"></div>
+      <div class="groups-row">
+        <div class="group-item">
+          <div class="node"><span class="count">5</span><div class="name">白泽组</div><div class="title">卢锟 · 副总监/视觉设计</div></div>
+          <div class="level-4"><span class="member-tag">体验×2 视觉×3</span></div>
+        </div>
+        <div class="group-item">
+          <div class="node"><span class="count">2</span><div class="name">饕餮组</div><div class="title">卢锟 · 副总监/视觉设计</div></div>
+          <div class="level-4"><span class="member-tag">交互×1 视觉×1</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 技术平台设计中心 (16人) -->
+    <div class="center-block">
+      <div class="node">
+        <span class="count">16</span>
+        <div class="name">技术平台设计中心</div>
+        <div class="title">邹欣(sylviazou) · 副总监/交互设计</div>
+      </div>
+      <div class="connector-v" style="height:20px;"></div>
+      <div class="groups-row">
+        <div class="group-item">
+          <div class="node"><span class="count">7</span><div class="name">琮光组</div><div class="title">邹欣 · 副总监/交互设计</div></div>
+          <div class="level-4"><span class="member-tag">体验×1 交互×3 视觉×3</span></div>
+        </div>
+        <div class="group-item">
+          <div class="node"><span class="count">10</span><div class="name">浮玉组</div><div class="title">邹欣 · 副总监/交互设计</div></div>
+          <div class="level-4"><span class="member-tag">体验×2 交互×4 视觉×4</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. 设计研发工作室 (9人) -->
+    <div class="center-block">
+      <div class="node">
+        <span class="count">9</span>
+        <div class="name">设计研发工作室</div>
+        <div class="title">张仁寿(hermanzhang) · 组长/UI开发</div>
+      </div>
+      <div class="connector-v" style="height:20px;"></div>
+      <div class="level-4"><span class="member-tag" style="font-size:11px;padding:6px 14px;">UI开发×8 产品体验×1</span></div>
+    </div>
+
+    <!-- 6. 品牌与用研组 (7人) -->
+    <div class="center-block">
+      <div class="node">
+        <span class="count">7</span>
+        <div class="name">品牌与用研组</div>
+        <div class="title">张振伟(zhenweizhang) · 副总监/产品体验设计</div>
+      </div>
+      <div class="connector-v" style="height:20px;"></div>
+      <div class="level-4"><span class="member-tag" style="font-size:11px;padding:6px 14px;">营销×4 用研×1 内容创作×1 体验×1</span></div>
+    </div>
+  </div>
+
+  <!-- 图例 -->
+  <div style="margin-top:48px;display:flex;justify-content:center;align-items:center;gap:24px;flex-wrap:wrap;">
+    <div style="font-size:11px;color:var(--tx-text-secondary);display:flex;align-items:center;gap:6px;">
+      <span style="display:inline-block;width:14px;height:14px;background:linear-gradient(135deg,#0052D9,#003999);border-radius:4px;"></span> 一级：部门
+    </div>
+    <div style="font-size:11px;color:var(--tx-text-secondary);display:flex;align-items:center;gap:6px;">
+      <span style="display:inline-block;width:14px;height:14px;background:linear-gradient(135deg,#EBF2FF,#E6F0FF);border:1.5px solid #0052D9;border-radius:4px;"></span> 二级：设计中心
+    </div>
+    <div style="font-size:11px;color:var(--tx-text-secondary);display:flex;align-items:center;gap:6px;">
+      <span style="display:inline-block;width:14px;height:14px;background:#fff;border:1.5px solid #A0C4FF;border-radius:4px;"></span> 三级：设计组
+    </div>
+    <div style="font-size:11px;color:var(--tx-text-secondary);display:flex;align-items:center;gap:6px;">
+      <span style="display:inline-block;width:14px;height:14px;background:#F0F6FF;border:1px dashed #A0C4FF;border-radius:4px;"></span> 四级：成员构成
+    </div>
+    <div style="font-size:11px;color:var(--tx-text-secondary);display:flex;align-items:center;gap:6px;">
+      <span style="display:inline-flex;width:16px;height:16px;background:#0052D9;color:#fff;border-radius:50%;font-size:9px;align-items:center;justify-content:center;">N</span> 人数
+    </div>
+  </div>
+
+  <!-- 底部信息 -->
+  <div style="margin-top:24px;text-align:center;font-size:10px;color:rgba(94,110,130,0.6);">
+    数据来源：内部组织架构表 · 渲染时间 2026-06-09
+  </div>
+</div>
+
+</body>
+</html>
